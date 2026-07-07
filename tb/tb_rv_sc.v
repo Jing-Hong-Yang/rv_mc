@@ -6,6 +6,7 @@ module tb_rv_sc;
     reg rst;
 
     integer cycle;
+    integer i;
 
     rv_sc dut (
         .clk(clk),
@@ -21,27 +22,15 @@ module tb_rv_sc;
         $dumpfile("tb_rv_sc.vcd");
         $dumpvars(0, tb_rv_sc);
 
-        /*
-            Program:
-            addi x1, x0, 5
-            addi x2, x0, 10
-            add  x3, x1, x2
-            sw   x3, 0(x0)
-            lw   x4, 0(x0)
+        for (i = 0; i < 64; i = i + 1) begin
+            dut.MEMORY.RAM[i] = 32'h00000013;
+        end
 
-            Expected:
-            x1 = 5
-            x2 = 10
-            x3 = 15
-            DMEM[0] = 15
-            x4 = 15
-        */
-
-        dut.IMEM.RAM[0] = 32'h00500093;
-        dut.IMEM.RAM[1] = 32'h00a00113;
-        dut.IMEM.RAM[2] = 32'h002081b3;
-        dut.IMEM.RAM[3] = 32'h00302023;
-        dut.IMEM.RAM[4] = 32'h00002203;
+        dut.MEMORY.RAM[0] = 32'h00500093;
+        dut.MEMORY.RAM[1] = 32'h00a00113;
+        dut.MEMORY.RAM[2] = 32'h002081b3;
+        dut.MEMORY.RAM[3] = 32'h00302023;
+        dut.MEMORY.RAM[4] = 32'h00002203;
 
         rst = 1'b1;
         cycle = 0;
@@ -49,11 +38,23 @@ module tb_rv_sc;
         repeat (2) @(posedge clk);
         rst = 1'b0;
 
-        repeat (10) begin
+        repeat (60) begin
             @(posedge clk);
             cycle = cycle + 1;
             #1;
-            $display("cycle=%0d pc=%h instr=%h", cycle, dut.pc_current, dut.instr);
+
+            $display(
+                "cycle=%0d state=%0d pc=%h instr=%h x1=%0d x2=%0d x3=%0d x4=%0d mem0=%0d",
+                cycle,
+                dut.CONTROLLER.FSM.state,
+                dut.pc_current,
+                dut.instr,
+                dut.REGFILE.REG[1],
+                dut.REGFILE.REG[2],
+                dut.REGFILE.REG[3],
+                dut.REGFILE.REG[4],
+                dut.MEMORY.RAM[0]
+            );
         end
 
         if (dut.REGFILE.REG[1] !== 32'd5) begin
@@ -71,8 +72,8 @@ module tb_rv_sc;
             $finish;
         end
 
-        if (dut.DMEM.RAM[0] !== 32'd15) begin
-            $display("FAIL: DMEM[0] is wrong. DMEM[0]=%h", dut.DMEM.RAM[0]);
+        if (dut.MEMORY.RAM[0] !== 32'd15) begin
+            $display("FAIL: MEMORY[0] is wrong. MEMORY[0]=%h", dut.MEMORY.RAM[0]);
             $finish;
         end
 

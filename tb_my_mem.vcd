@@ -1,0 +1,84 @@
+$date
+	Mon Jun 22 12:38:48 2026
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1ps
+$end
+$scope module tb_my_mem $end
+$var wire 32 ! rd [31:0] $end
+$var reg 32 " a [31:0] $end
+$var reg 1 # clk $end
+$var reg 1 $ mem_we $end
+$var reg 1 % rst $end
+$var reg 32 & wd [31:0] $end
+$scope module dut $end
+$var wire 32 ' a [31:0] $end
+$var wire 1 # clk $end
+$var wire 1 $ mem_we $end
+$var wire 32 ( rd [31:0] $end
+$var wire 1 % rst $end
+$var wire 32 ) wd [31:0] $end
+$var wire 32 * word_addr [31:0] $end
+$var parameter 32 + MEM_DEPTH $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+$comment Show the parameter values. $end
+$dumpall
+b100000000 +
+$end
+#0
+$dumpvars
+b0 *
+b0 )
+bx (
+b0 '
+b0 &
+1%
+0$
+0#
+b0 "
+bx !
+$end
+#5000
+1#
+#10000
+0#
+#12000
+b10001000100010010001000100010 &
+b10001000100010010001000100010 )
+1$
+0%
+#15000
+b10001000100010010001000100010 !
+b10001000100010010001000100010 (
+1#
+#16000
+0$
+#17000
+bx !
+bx (
+b1 *
+b110011001100110100010001000100 &
+b110011001100110100010001000100 )
+b100 "
+b100 '
+1$
+#20000
+0#
+#25000
+b110011001100110100010001000100 !
+b110011001100110100010001000100 (
+1#
+#26000
+0$
+#27000
+b10001000100010010001000100010 !
+b10001000100010010001000100010 (
+b0 *
+b0 "
+b0 '
+#28000

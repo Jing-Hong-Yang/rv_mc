@@ -1,174 +1,201 @@
 module rv_sc (
     input wire clk,
     input wire rst
-);
+  );
 
-    wire [31:0] pc_current;
-    wire [31:0] pc_next;
-    wire [31:0] pc_plus4;
-    wire [31:0] pc_target;
-    wire [31:0] pc_next_branch;
+  wire [31:0] pc_current;
+  wire [31:0] pc_next;
 
-    wire [31:0] instr;
+  wire [31:0] instr_pc;
+  wire [31:0] instr_pc_plus4;
 
-    wire [6:0]  op;
-    wire [2:0]  funct3;
-    wire        funct75;
+  wire [31:0] mem_addr;
+  wire [31:0] mem_rd;
+  wire [31:0] mem_wd;
 
-    wire [4:0]  rs1;
-    wire [4:0]  rs2;
-    wire [4:0]  rd;
+  wire [31:0] instr;
 
-    wire        rf_we;
-    wire [2:0]  sel_ext;
-    wire        sel_alu_src_b;
-    wire        dmem_we;
-    wire [1:0]  sel_result;
-    wire [1:0]  alu_op;
-    wire        branch;
-    wire        jump;
+  wire [6:0] op;
+  wire [2:0] funct3;
+  wire funct75;
 
-    wire [3:0]  alu_control;
+  wire [4:0] rs1;
+  wire [4:0] rs2;
+  wire [4:0] rd;
 
-    wire [31:0] rd1;
-    wire [31:0] rd2;
-    wire [31:0] wd;
+  wire we_pc;
+  wire we_ir;
+  wire we_mem;
+  wire we_rf;
 
-    wire [31:0] imm_ext;
+  wire [1:0] sel_result;
+  wire [1:0] sel_alu_src_a;
+  wire [1:0] sel_alu_src_b;
 
-    wire [31:0] alu_src_b;
-    wire [31:0] alu_result;
-    wire        zero;
+  wire sel_mem_addr;
+  wire branch;
+  wire pc_update;
 
-    wire [31:0] dmem_rd;
+  wire [3:0] alu_control;
+  wire [2:0] sel_ext;
 
-    wire        take_branch;
+  wire [31:0] rd1;
+  wire [31:0] rd2;
 
-    assign op      = instr[6:0];
-    assign rd      = instr[11:7];
-    assign funct3  = instr[14:12];
-    assign rs1     = instr[19:15];
-    assign rs2     = instr[24:20];
-    assign funct75 = instr[30];
+  wire [31:0] rd1_reg_out;
+  wire [31:0] rd2_reg_out;
 
-    assign take_branch = branch && zero;
+  wire [31:0] imm_ext;
 
-    pc PC (
-        .clk(clk),
-        .rst(rst),
-        .next_pc(pc_next),
-        .pc(pc_current)
-    );
+  wire [31:0] alu_src_a;
+  wire [31:0] alu_src_b;
+  wire [31:0] alu_result;
+  wire zero;
 
-    adder #(
-        .WIDTH(32)
-    ) PC_ADD4 (
-        .a(pc_current),
-        .b(32'd4),
-        .y(pc_plus4)
-    );
+  wire [31:0] alu_reg_out;
+  wire [31:0] data_reg_out;
 
-    adder #(
-        .WIDTH(32)
-    ) PC_TARGET_ADD (
-        .a(pc_current),
-        .b(imm_ext),
-        .y(pc_target)
-    );
+  wire [31:0] wd;
 
-    mux2to1 #(
-        .WIDTH(32)
-    ) PC_BRANCH_MUX (
-        .d0(pc_plus4),
-        .d1(pc_target),
-        .sel(take_branch),
-        .y(pc_next_branch)
-    );
+  assign op      = instr[6:0];
+  assign rd      = instr[11:7];
+  assign funct3  = instr[14:12];
+  assign rs1     = instr[19:15];
+  assign rs2     = instr[24:20];
+  assign funct75 = instr[30];
 
-    mux2to1 #(
-        .WIDTH(32)
-    ) PC_JUMP_MUX (
-        .d0(pc_next_branch),
-        .d1(pc_target),
-        .sel(jump),
-        .y(pc_next)
-    );
+  assign instr_pc_plus4 = instr_pc + 32'd4;
 
-    my_mem IMEM (
-        .clk(clk),
-        .rst(rst),
-        .mem_we(1'b0),
-        .a(pc_current),
-        .wd(32'b0),
-        .rd(instr)
-    );
+  assign mem_addr = (sel_mem_addr == 1'b0) ? pc_current : alu_reg_out;
+  assign mem_wd   = rd2_reg_out;
 
-    my_reg REGFILE (
-        .clk(clk),
-        .rst(rst),
-        .rf_we(rf_we),
-        .a1(rs1),
-        .a2(rs2),
-        .a3(rd),
-        .wd(wd),
-        .rd1(rd1),
-        .rd2(rd2)
-    );
+  assign pc_next = (branch && zero) ? alu_reg_out : alu_result;
 
-    sign_ext SIGN_EXT (
-        .instr(instr),
-        .sel_ext(sel_ext),
-        .imm_ext(imm_ext)
-    );
+  pc PC (
+       .clk(clk),
+       .rst(rst),
+       .we_pc(we_pc),
+       .next_pc(pc_next),
+       .pc(pc_current)
+     );
 
-    controller CONTROLLER (
-        .op(op),
-        .rf_we(rf_we),
-        .sel_ext(sel_ext),
-        .sel_alu_src_b(sel_alu_src_b),
-        .dmem_we(dmem_we),
-        .sel_result(sel_result),
-        .alu_op(alu_op),
-        .branch(branch),
-        .jump(jump)
-    );
+  data_reg INSTR_PC_REG (
+             .clk(clk),
+             .rst(rst),
+             .d(pc_current),
+             .q(instr_pc)
+           );
 
-    alu_controller ALU_CONTROLLER (
-        .alu_op(alu_op),
-        .funct3(funct3),
-        .funct75(funct75),
-        .alu_control(alu_control)
-    );
+  my_mem MEMORY (
+           .clk(clk),
+           .rst(rst),
+           .mem_we(we_mem),
+           .a(mem_addr),
+           .wd(mem_wd),
+           .rd(mem_rd)
+         );
 
-    mux2to1 #(
-        .WIDTH(32)
-    ) ALU_SRC_B_MUX (
-        .d0(rd2),
-        .d1(imm_ext),
-        .sel(sel_alu_src_b),
-        .y(alu_src_b)
-    );
+  instr_reg INSTR_REG (
+              .clk(clk),
+              .rst(rst),
+              .we_ir(we_ir),
+              .instr_in(mem_rd),
+              .instr_out(instr)
+            );
 
-    alu ALU (
-        .a(rd1),
+  my_reg REGFILE (
+           .clk(clk),
+           .rst(rst),
+           .rf_we(we_rf),
+           .a1(rs1),
+           .a2(rs2),
+           .a3(rd),
+           .wd(wd),
+           .rd1(rd1),
+           .rd2(rd2)
+         );
+
+  data_reg RD1_REG (
+             .clk(clk),
+             .rst(rst),
+             .d(rd1),
+             .q(rd1_reg_out)
+           );
+
+  data_reg RD2_REG (
+             .clk(clk),
+             .rst(rst),
+             .d(rd2),
+             .q(rd2_reg_out)
+           );
+
+  sign_ext SIGN_EXT (
+             .instr(instr),
+             .sel_ext(sel_ext),
+             .imm_ext(imm_ext)
+           );
+
+  controller CONTROLLER (
+               .clk(clk),
+               .rst(rst),
+
+               .op(op),
+               .funct3(funct3),
+               .funct75(funct75),
+               .zero(zero),
+
+               .we_pc(we_pc),
+               .we_ir(we_ir),
+               .we_mem(we_mem),
+               .we_rf(we_rf),
+
+               .sel_result(sel_result),
+               .sel_alu_src_a(sel_alu_src_a),
+               .sel_alu_src_b(sel_alu_src_b),
+
+               .sel_mem_addr(sel_mem_addr),
+               .branch(branch),
+               .pc_update(pc_update),
+
+               .alu_control(alu_control),
+               .sel_ext(sel_ext)
+             );
+
+  assign alu_src_a = (sel_alu_src_a == 2'b00) ? pc_current :
+         (sel_alu_src_a == 2'b01) ? instr_pc :
+         (sel_alu_src_a == 2'b10) ? rd1_reg_out :
+         alu_reg_out;
+
+  assign alu_src_b = (sel_alu_src_b == 2'b00) ? rd2_reg_out :
+         (sel_alu_src_b == 2'b01) ? imm_ext :
+         (sel_alu_src_b == 2'b10) ? 32'd4 :
+         32'd0;
+
+  alu ALU (
+        .a(alu_src_a),
         .b(alu_src_b),
         .alu_control(alu_control),
         .alu_result(alu_result),
         .zero(zero)
-    );
+      );
 
-    my_mem DMEM (
-        .clk(clk),
-        .rst(rst),
-        .mem_we(dmem_we),
-        .a(alu_result),
-        .wd(rd2),
-        .rd(dmem_rd)
-    );
+  data_reg ALU_REG (
+             .clk(clk),
+             .rst(rst),
+             .d(alu_result),
+             .q(alu_reg_out)
+           );
 
-    assign wd = (sel_result == 2'b00) ? alu_result :
-                (sel_result == 2'b01) ? dmem_rd :
-                (sel_result == 2'b10) ? pc_plus4 :
-                imm_ext;
+  data_reg DATA_REG (
+             .clk(clk),
+             .rst(rst),
+             .d(mem_rd),
+             .q(data_reg_out)
+           );
+
+  assign wd = (sel_result == 2'b00) ? alu_reg_out :
+         (sel_result == 2'b01) ? data_reg_out :
+         (sel_result == 2'b10) ? instr_pc_plus4 :
+         imm_ext;
 
 endmodule

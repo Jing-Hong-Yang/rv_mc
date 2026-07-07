@@ -1,6 +1,7 @@
-// first-level controller
 module controller(
+
     input wire [6:0] op,
+
     output reg rf_we,
     output reg [2:0] sel_ext,
     output reg sel_alu_src_b,
@@ -9,118 +10,78 @@ module controller(
     output reg [1:0] alu_op,
     output reg branch,
     output reg jump
+
 );
 
-    localparam OPCODE_LW = 7'b0000011;
-    localparam OPCODE_SW = 7'b0100011;
-    localparam OPCODE_R_TYPE = 7'b0110011;
-    localparam OPCODE_I_TYPE = 7'b0010011;
-    localparam OPCODE_BEQ = 7'b1100011;
-    localparam OPCODE_JAL = 7'b1101111;
-    localparam OPCODE_LUI = 7'b0110111;
+localparam OP_R      = 7'b0110011;
+localparam OP_I      = 7'b0010011;
+localparam OP_LOAD   = 7'b0000011;
+localparam OP_STORE  = 7'b0100011;
+localparam OP_BRANCH = 7'b1100011;
+localparam OP_JAL    = 7'b1101111;
+localparam OP_LUI    = 7'b0110111;
 
-    localparam EXIT_I = 3'b000;
-    localparam EXIT_S = 3'b001;
-    localparam EXIT_B = 3'b010;
-    localparam EXIT_J = 3'b011;
-    localparam EXIT_U = 3'b100;
+always @(*) begin
 
-    localparam RESULT_ALU = 2'b00;
-    localparam RESULT_MEM = 2'b01;
-    localparam RESULT_PC4 = 2'b10;
-    localparam RESULT_IMM = 2'b11;
+    rf_we          = 1'b0;
+    sel_ext        = 3'b000;
+    sel_alu_src_b  = 1'b0;
+    dmem_we        = 1'b0;
+    sel_result     = 2'b00;
+    alu_op         = 2'b00;
+    branch         = 1'b0;
+    jump           = 1'b0;
 
-    localparam ALU_OP_ADD = 2'b00;
-    localparam ALU_OP_R = 2'b01;
-    localparam ALU_OP_I = 2'b10;
-    localparam ALU_OP_BEQ = 2'b11;
+    case(op)
 
-    always @(*) begin
-        rf_we = 1'b0;
-        sel_ext = EXIT_I;
-        sel_alu_src_b = 1'b0;
-        dmem_we = 1'b0;
-        sel_result = RESULT_ALU;
-        alu_op = ALU_OP_ADD;
-        branch = 1'b0;
-        jump = 1'b0;
+        OP_R: begin
+            rf_we = 1'b1;
+            alu_op = 2'b01;
+        end
 
-        case (op)
-            OPCODE_LW: begin
-                rf_we = 1'b1;
-                sel_ext = EXIT_I;
-                sel_alu_src_b = 1'b1;
-                dmem_we = 1'b0;
-                sel_result = RESULT_MEM;
-                alu_op = ALU_OP_ADD;
-            end
+        OP_I: begin
+            rf_we = 1'b1;
+            sel_ext = 3'b000;
+            sel_alu_src_b = 1'b1;
+            alu_op = 2'b10;
+        end
 
-            OPCODE_SW: begin
-                rf_we = 1'b0;
-                sel_ext = EXIT_S;
-                sel_alu_src_b = 1'b1;
-                dmem_we = 1'b1;
-                sel_result = RESULT_ALU;
-                alu_op = ALU_OP_ADD;
-            end
+        OP_LOAD: begin
+            rf_we = 1'b1;
+            sel_ext = 3'b000;
+            sel_alu_src_b = 1'b1;
+            sel_result = 2'b01;
+            alu_op = 2'b00;
+        end
 
-            OPCODE_R_TYPE: begin
-                rf_we = 1'b1;
-                sel_ext = EXIT_I;
-                sel_alu_src_b = 1'b0;
-                dmem_we = 1'b0;
-                sel_result = RESULT_ALU;
-                alu_op = ALU_OP_R;
-            end
+        OP_STORE: begin
+            sel_ext = 3'b001;
+            sel_alu_src_b = 1'b1;
+            dmem_we = 1'b1;
+            alu_op = 2'b00;
+        end
 
-            OPCODE_I_TYPE: begin
-                rf_we = 1'b1;
-                sel_ext = EXIT_I;
-                sel_alu_src_b = 1'b1;
-                dmem_we = 1'b0;
-                sel_result = RESULT_ALU;
-                alu_op = ALU_OP_I;
-            end
+        OP_BRANCH: begin
+            sel_ext = 3'b010;
+            branch = 1'b1;
+            alu_op = 2'b11;
+        end
 
-            OPCODE_BEQ: begin
-                rf_we = 1'b0;
-                sel_ext = EXIT_B;
-                sel_alu_src_b = 1'b0;
-                dmem_we = 1'b0;
-                sel_result = RESULT_ALU;
-                alu_op = ALU_OP_BEQ;
-                branch = 1'b1;
-            end
+        OP_JAL: begin
+            rf_we = 1'b1;
+            sel_ext = 3'b011;
+            sel_result = 2'b10;
+            jump = 1'b1;
+        end
 
-            OPCODE_JAL: begin
-                rf_we = 1'b1;
-                sel_ext = EXIT_J;
-                sel_alu_src_b = 1'b0;
-                dmem_we = 1'b0;
-                sel_result = RESULT_PC4;
-                alu_op = ALU_OP_ADD;
-                jump = 1'b1;
-            end
+        OP_LUI: begin
+            rf_we = 1'b1;
+            sel_ext = 3'b100;
+            sel_result = 2'b11;
+        end
 
-            OPCODE_LUI: begin
-                rf_we = 1'b1;
-                sel_ext = EXIT_U;
-                sel_alu_src_b = 1'b1;
-                dmem_we = 1'b0;
-                sel_result = RESULT_IMM;
-                alu_op = ALU_OP_ADD;
-            end
+    endcase
 
-            default: begin
-                rf_we = 1'b0;
-                sel_ext = EXIT_I;
-                sel_alu_src_b = 1'b0;
-                dmem_we = 1'b0;
-                sel_result = RESULT_ALU;
-                alu_op = ALU_OP_ADD;
-                branch = 1'b0;
-                jump = 1'b0;
-            end
-        endcase
-    end
+end
+
 endmodule

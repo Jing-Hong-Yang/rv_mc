@@ -1,0 +1,252 @@
+$date
+	Mon Jun 22 12:36:06 2026
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1ps
+$end
+$scope module tb_controller $end
+$var wire 2 ! sel_result [1:0] $end
+$var wire 3 " sel_ext [2:0] $end
+$var wire 1 # sel_alu_src_b $end
+$var wire 1 $ rf_we $end
+$var wire 1 % jump $end
+$var wire 1 & dmem_we $end
+$var wire 1 ' branch $end
+$var wire 2 ( alu_op [1:0] $end
+$var wire 4 ) alu_control [3:0] $end
+$var parameter 4 * ALU_ADD $end
+$var parameter 4 + ALU_SRA $end
+$var parameter 4 , ALU_SUB $end
+$var parameter 3 - EXT_B $end
+$var parameter 3 . EXT_I $end
+$var parameter 3 / EXT_J $end
+$var parameter 3 0 EXT_S $end
+$var parameter 3 1 EXT_U $end
+$var parameter 7 2 OPCODE_BEQ $end
+$var parameter 7 3 OPCODE_I_TYPE $end
+$var parameter 7 4 OPCODE_JAL $end
+$var parameter 7 5 OPCODE_LUI $end
+$var parameter 7 6 OPCODE_LW $end
+$var parameter 7 7 OPCODE_R_TYPE $end
+$var parameter 7 8 OPCODE_SW $end
+$var parameter 2 9 RESULT_ALU $end
+$var parameter 2 : RESULT_IMM $end
+$var parameter 2 ; RESULT_MEM $end
+$var parameter 2 < RESULT_PC4 $end
+$var reg 3 = funct3 [2:0] $end
+$var reg 1 > funct75 $end
+$var reg 7 ? op [6:0] $end
+$scope module alu_controller_dut $end
+$var wire 3 @ funct3 [2:0] $end
+$var wire 1 > funct75 $end
+$var wire 2 A alu_op [1:0] $end
+$var parameter 4 B ALU_ADD $end
+$var parameter 4 C ALU_AND $end
+$var parameter 2 D ALU_OP_ADD $end
+$var parameter 2 E ALU_OP_BEQ $end
+$var parameter 2 F ALU_OP_I $end
+$var parameter 2 G ALU_OP_R $end
+$var parameter 4 H ALU_OR $end
+$var parameter 4 I ALU_SLL $end
+$var parameter 4 J ALU_SLT $end
+$var parameter 4 K ALU_SLTU $end
+$var parameter 4 L ALU_SRA $end
+$var parameter 4 M ALU_SRL $end
+$var parameter 4 N ALU_SUB $end
+$var parameter 4 O ALU_XOR $end
+$var reg 4 P alu_control [3:0] $end
+$upscope $end
+$scope module controller_dut $end
+$var wire 7 Q op [6:0] $end
+$var parameter 2 R ALU_OP_ADD $end
+$var parameter 2 S ALU_OP_BEQ $end
+$var parameter 2 T ALU_OP_I $end
+$var parameter 2 U ALU_OP_R $end
+$var parameter 3 V EXIT_B $end
+$var parameter 3 W EXIT_I $end
+$var parameter 3 X EXIT_J $end
+$var parameter 3 Y EXIT_S $end
+$var parameter 3 Z EXIT_U $end
+$var parameter 7 [ OPCODE_BEQ $end
+$var parameter 7 \ OPCODE_I_TYPE $end
+$var parameter 7 ] OPCODE_JAL $end
+$var parameter 7 ^ OPCODE_LUI $end
+$var parameter 7 _ OPCODE_LW $end
+$var parameter 7 ` OPCODE_R_TYPE $end
+$var parameter 7 a OPCODE_SW $end
+$var parameter 2 b RESULT_ALU $end
+$var parameter 2 c RESULT_IMM $end
+$var parameter 2 d RESULT_MEM $end
+$var parameter 2 e RESULT_PC4 $end
+$var reg 2 f alu_op [1:0] $end
+$var reg 1 ' branch $end
+$var reg 1 & dmem_we $end
+$var reg 1 % jump $end
+$var reg 1 $ rf_we $end
+$var reg 1 # sel_alu_src_b $end
+$var reg 3 g sel_ext [2:0] $end
+$var reg 2 h sel_result [1:0] $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+$comment Show the parameter values. $end
+$dumpall
+b10 e
+b1 d
+b11 c
+b0 b
+b100011 a
+b110011 `
+b11 _
+b110111 ^
+b1101111 ]
+b10011 \
+b1100011 [
+b100 Z
+b1 Y
+b11 X
+b0 W
+b10 V
+b1 U
+b10 T
+b11 S
+b0 R
+b101 O
+b1 N
+b110 M
+b111 L
+b100 K
+b11 J
+b10 I
+b1000 H
+b1 G
+b10 F
+b11 E
+b0 D
+b1001 C
+b0 B
+b10 <
+b1 ;
+b11 :
+b0 9
+b100011 8
+b110011 7
+b11 6
+b110111 5
+b1101111 4
+b10011 3
+b1100011 2
+b100 1
+b1 0
+b11 /
+b0 .
+b10 -
+b1 ,
+b111 +
+b0 *
+$end
+#0
+$dumpvars
+b1 h
+b0 g
+b0 f
+b11 Q
+b0 P
+b0 A
+b10 @
+b11 ?
+0>
+b10 =
+b0 )
+b0 (
+0'
+0&
+0%
+1$
+1#
+b0 "
+b1 !
+$end
+#1000
+1&
+b1 "
+b1 g
+b0 !
+b0 h
+1#
+0$
+b100011 ?
+b100011 Q
+#2000
+b1 )
+b1 P
+b1 (
+b1 A
+b1 f
+1$
+0&
+0#
+b0 "
+b0 g
+1>
+b0 =
+b0 @
+b110011 ?
+b110011 Q
+#3000
+b111 )
+b111 P
+1#
+b10 (
+b10 A
+b10 f
+1$
+b101 =
+b101 @
+b10011 ?
+b10011 Q
+#4000
+b1 )
+b1 P
+1'
+b10 "
+b10 g
+b11 (
+b11 A
+b11 f
+0#
+0$
+0>
+b0 =
+b0 @
+b1100011 ?
+b1100011 Q
+#5000
+b0 )
+b0 P
+1%
+b10 !
+b10 h
+1$
+0'
+b0 (
+b0 A
+b0 f
+b11 "
+b11 g
+b1101111 ?
+b1101111 Q
+#6000
+1#
+0%
+b11 !
+b11 h
+b100 "
+b100 g
+1$
+b110111 ?
+b110111 Q
+#7000
